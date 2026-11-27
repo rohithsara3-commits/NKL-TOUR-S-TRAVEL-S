@@ -1,0 +1,763 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NKL Tours & Travels | Your On Safe Wheels</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  color: #202a3a;
+}
+
+header {
+  background: #101426;
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+header img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 21px;
+  color: #69c5f0;
+}
+
+header p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #101426, #254d70);
+  color: white;
+  text-align: center;
+  padding: 40px 15px;
+}
+
+.hero h2 { font-size: 28px; }
+
+.hero button, .primary {
+  background: #ffc107;
+  color: #101426;
+  border: 0;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0001;
+}
+
+h2 { color: #10243a; }
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #ccd5df;
+  border-radius: 7px;
+  font-size: 16px;
+  background: white;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px 8px;
+  border: 1px solid #ccd5df;
+  background: white;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #10243a;
+  color: white;
+}
+
+.suggestions {
+  position: relative;
+  z-index: 1000;
+}
+
+.suggestions button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  background: white;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+
+#map {
+  height: 320px;
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+.primary {
+  width: 100%;
+  margin-top: 18px;
+  font-size: 16px;
+}
+
+.hidden { display: none !important; }
+
+.note {
+  background: #edf6ff;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.result {
+  background: #f1f8f3;
+  padding: 15px;
+  border-radius: 9px;
+  margin-top: 15px;
+  line-height: 1.8;
+}
+
+.result div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.price {
+  font-size: 25px;
+  font-weight: bold;
+  color: #087b45;
+}
+
+footer {
+  background: #101426;
+  color: white;
+  text-align: center;
+  padding: 22px;
+}
+
+footer a { color: #69c5f0; }
+
+@media(max-width:480px) {
+  .container { padding: 10px; }
+  .card { padding: 15px; }
+  .hero h2 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png" alt="NKL Tours & Travels Logo"
+       onerror="this.style.display='none'">
+
+  <div>
+    <h1>NKL Tours & Travels</h1>
+    <p>UR-N SAFE TRAVELS</p>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Your Journey, Our Responsibility</h2>
+  <p>Comfortable rides. Reliable service.</p>
+
+  <button onclick="document.getElementById('booking')
+  .scrollIntoView({behavior:'smooth'})">
+    Book Your One Way
+  </button>
+</section>
+
+<main class="container">
+
+<section class="card">
+  <h2>Our Services</h2>
+  <p>One Way Drop | Round Trip | Rental Package</p>
+  <p>Sedan | SUV (6+1) | SUV Plus (7+1)</p>
+</section>
+
+<section class="card">
+  <h2>Our Tariff</h2>
+
+  <h3>One Way Drop</h3>
+  <p>Sedan: ₹15/km | Driver bata ₹400</p>
+  <p>SUV (6+1): ₹20/km | Driver bata ₹400</p>
+  <p>SUV Plus (7+1): ₹22/km | Driver bata ₹500</p>
+
+  <h3>Round Trip</h3>
+  <p>Sedan: ₹14/km | Driver bata ₹400</p>
+  <p>SUV (6+1): ₹19/km | Driver bata ₹400</p>
+  <p>SUV Plus (7+1): ₹21/km | Driver bata ₹500</p>
+
+  <h3>Rental Package — Minimum 4 Hours</h3>
+  <p>Sedan: ₹300/hour | Extra km ₹25 | Extra minute ₹3</p>
+  <p>SUV (6+1): ₹450/hour | Extra km ₹35 | Extra minute ₹3</p>
+  <p>SUV Plus (7+1): ₹600/hour | Extra km ₹40 | Extra minute ₹3</p>
+
+  <h3>Additional Charges</h3>
+  <p>One Way waiting: Sedan ₹140/hour, SUV ₹150/hour.</p>
+  <p>Pet charge: ₹500.</p>
+  <p>One Way above 300 km: Double driver bata.</p>
+
+  <p class="note">
+    Toll, parking and state permit charges are extra.
+    Final fare is confirmed by the company.
+  </p>
+</section>
+
+<section class="card" id="booking">
+  <h2>Book Your Journey</h2>
+
+  <div class="tabs">
+    <button class="active" onclick="setTrip('oneway',this)">
+      One Way
+    </button>
+
+    <button onclick="setTrip('round',this)">
+      Round Trip
+    </button>
+
+    <button onclick="setTrip('rental',this)">
+      Rental
+    </button>
+  </div>
+
+  <form id="bookingForm">
+
+    <label>Customer Name</label>
+    <input id="customer" required placeholder="Your name">
+
+    <label>Mobile Number</label>
+    <input id="phone" type="tel" pattern="[0-9]{10}"
+           required placeholder="10-digit mobile number">
+
+    <label>Pickup Location</label>
+    <input id="pickup" autocomplete="off"
+           placeholder="Type pickup location" required>
+    <div id="pickupSuggestions" class="suggestions"></div>
+
+    <label>Drop Location</label>
+    <input id="drop" autocomplete="off"
+           placeholder="Type drop location" required>
+    <div id="dropSuggestions" class="suggestions"></div>
+
+    <div id="map"></div>
+
+    <p id="routeStatus" class="note">
+      Select pickup and drop locations from the suggestions
+      to calculate the road distance.
+    </p>
+
+    <label>Vehicle Category</label>
+    <select id="vehicle">
+      <option value="sedan">Sedan</option>
+      <option value="suv">SUV (6+1)</option>
+      <option value="suvplus">SUV Plus (7+1)</option>
+    </select>
+
+    <label>Travel Date</label>
+    <input id="date" type="date" required>
+
+    <label>Pickup Time</label>
+    <input id="time" type="time" required>
+
+    <div id="hoursBox" class="hidden">
+      <label>Rental Duration (hours)</label>
+      <input id="hours" type="number" min="4" value="4">
+    </div>
+
+    <div id="minutesBox" class="hidden">
+      <label>Additional Minutes</label>
+      <input id="minutes" type="number" min="0" value="0">
+    </div>
+
+    <div id="waitingBox">
+      <label>Waiting Time (hours)</label>
+      <input id="waiting" type="number" min="0" value="0">
+    </div>
+
+    <label>Number of Passengers</label>
+    <input id="passengers" type="number"
+           min="1" max="7" value="1" required>
+
+    <label>Pets?</label>
+    <select id="pets">
+      <option value="no">No</option>
+      <option value="yes">Yes - ₹500</option>
+    </select>
+
+    <button type="button" class="primary"
+            onclick="calculateFare()">
+      Calculate Fare
+    </button>
+
+    <div id="fareResult" class="result hidden"></div>
+
+    <button type="submit" class="primary">
+      Send Booking to WhatsApp
+    </button>
+
+  </form>
+</section>
+
+<section class="card">
+  <h2>Cancellation Policy</h2>
+  <p>Cancellation is accepted up to 2 hours before pickup.</p>
+  <p>Vehicle availability is subject to confirmation.
+     We aim to provide a vehicle within 30 minutes of booking.</p>
+</section>
+
+</main>
+
+<footer>
+  <h3>NKL Tours & Travels</h3>
+  <p>UR-N Safe Travels</p>
+  <p>Contact: <a href="tel:6384253864">6384253864</a></p>
+</footer>
+
+<script>
+const WHATSAPP_NUMBER = "916384253864";
+
+let tripType = "oneway";
+let pickupPlace = null;
+let dropPlace = null;
+let routeKm = null;
+let lastFare = null;
+let routeRequest = 0;
+
+const $ = id => document.getElementById(id);
+
+const tariffs = {
+  oneway: {
+    sedan: { km: 15, bata: 400, waiting: 140 },
+    suv: { km: 20, bata: 400, waiting: 150 },
+    suvplus: { km: 22, bata: 500, waiting: null }
+  },
+
+  round: {
+    sedan: { km: 14, bata: 400 },
+    suv: { km: 19, bata: 400 },
+    suvplus: { km: 21, bata: 500 }
+  },
+
+  rental: {
+    sedan: { hour: 300, extraKm: 25, minute: 3 },
+    suv: { hour: 450, extraKm: 35, minute: 3 },
+    suvplus: { hour: 600, extraKm: 40, minute: 3 }
+  }
+};
+
+/* MAP */
+
+const map = L.map("map").setView([11.0168, 76.9558], 7);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+let pickupMarker = null;
+let dropMarker = null;
+let routeLine = null;
+
+function setTrip(type, button) {
+  tripType = type;
+  lastFare = null;
+
+  document.querySelectorAll(".tabs button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  $("hoursBox").classList.toggle("hidden", type !== "rental");
+  $("minutesBox").classList.toggle("hidden", type !== "rental");
+  $("waitingBox").classList.toggle("hidden", type !== "oneway");
+
+  $("fareResult").classList.add("hidden");
+}
+
+function setMarker(place, type) {
+  if (type === "pickup") {
+    pickupPlace = place;
+
+    if (pickupMarker) map.removeLayer(pickupMarker);
+
+    pickupMarker = L.marker([place.lat, place.lon])
+      .addTo(map).bindPopup("Pickup: " + place.name);
+  } else {
+    dropPlace = place;
+
+    if (dropMarker) map.removeLayer(dropMarker);
+
+    dropMarker = L.marker([place.lat, place.lon])
+      .addTo(map).bindPopup("Drop: " + place.name);
+  }
+
+  if (pickupPlace && dropPlace) {
+    map.fitBounds([
+      [pickupPlace.lat, pickupPlace.lon],
+      [dropPlace.lat, dropPlace.lon]
+    ], {padding: [25, 25]});
+
+    getRoute();
+  } else {
+    map.setView([place.lat, place.lon], 13);
+  }
+}
+
+/* LOCATION SUGGESTIONS */
+
+function setupAutocomplete(inputId, suggestionId, type) {
+  const input = $(inputId);
+  const list = $(suggestionId);
+  let timer;
+
+  input.addEventListener("input", function() {
+    clearTimeout(timer);
+
+    const query = input.value.trim();
+
+    if (type === "pickup") pickupPlace = null;
+    else dropPlace = null;
+
+    routeKm = null;
+    lastFare = null;
+    $("fareResult").classList.add("hidden");
+
+    if (routeLine) {
+      map.removeLayer(routeLine);
+      routeLine = null;
+    }
+
+    $("routeStatus").textContent =
+      "Select pickup and drop locations from suggestions.";
+
+    if (query.length < 3) {
+      list.innerHTML = "";
+      return;
+    }
+
+    timer = setTimeout(async function() {
+      try {
+        const url =
+          "https://photon.komoot.io/api/?q=" +
+          encodeURIComponent(query) + "&limit=5";
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Search failed");
+
+        const data = await response.json();
+        list.innerHTML = "";
+
+        data.features.forEach(feature => {
+          const props = feature.properties;
+          const coords = feature.geometry.coordinates;
+
+          const place = {
+            name: [
+              props.name, props.city, props.state, props.country
+            ].filter(Boolean).join(", "),
+            lon: coords[0],
+            lat: coords[1]
+          };
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = place.name;
+
+          button.onclick = function() {
+            input.value = place.name;
+            list.innerHTML = "";
+            setMarker(place, type);
+          };
+
+          list.appendChild(button);
+        });
+
+        if (!data.features.length) {
+          list.textContent = "No locations found.";
+        }
+      } catch (error) {
+        list.textContent =
+          "Location search unavailable. Please try again.";
+      }
+    }, 700);
+  });
+}
+
+setupAutocomplete("pickup", "pickupSuggestions", "pickup");
+setupAutocomplete("drop", "dropSuggestions", "drop");
+
+/* ROAD DISTANCE */
+
+async function getRoute() {
+  if (!pickupPlace || !dropPlace) return;
+
+  const requestId = ++routeRequest;
+
+  $("routeStatus").textContent = "Calculating road distance...";
+
+  try {
+    const url =
+      "https://router.project-osrm.org/route/v1/driving/" +
+      pickupPlace.lon + "," + pickupPlace.lat + ";" +
+      dropPlace.lon + "," + dropPlace.lat +
+      "?overview=full&geometries=geojson";
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Route failed");
+
+    const data = await response.json();
+
+    if (requestId !== routeRequest) return;
+
+    if (!data.routes || !data.routes.length) {
+      throw new Error("No route found");
+    }
+
+    const route = data.routes[0];
+
+    routeKm = route.distance / 1000;
+
+    if (routeLine) map.removeLayer(routeLine);
+
+    routeLine = L.geoJSON(route.geometry, {
+      style: {color: "#087bff", weight: 5}
+    }).addTo(map);
+
+    map.fitBounds(routeLine.getBounds(), {padding: [20, 20]});
+
+    $("routeStatus").textContent =
+      "Estimated road distance: " + routeKm.toFixed(1) + " km";
+
+    calculateFare();
+  } catch (error) {
+    if (requestId !== routeRequest) return;
+
+    routeKm = null;
+    $("routeStatus").textContent =
+      "Route unavailable. Please try selecting locations again.";
+  }
+}
+
+/* FARE CALCULATION */
+
+function calculateFare() {
+  const vehicle = $("vehicle").value;
+  const pets = $("pets").value === "yes";
+  const petCharge = pets ? 500 : 0;
+
+  let distance = routeKm;
+  let base = 0;
+  let bata = 0;
+  let waitingCharge = 0;
+  let total = 0;
+  let details = "";
+
+  if (tripType !== "rental" && (!distance || distance <= 0)) {
+    alert("Please select pickup and drop locations first.");
+    return;
+  }
+
+  if (tripType === "oneway") {
+    const t = tariffs.oneway[vehicle];
+
+    base = distance * t.km;
+    bata = distance > 300 ? t.bata * 2 : t.bata;
+
+    const waiting = Number($("waiting").value) || 0;
+
+    waitingCharge = t.waiting === null
+      ? 0
+      : waiting * t.waiting;
+
+    total = base + bata + waitingCharge + petCharge;
+
+    details =
+      `<div><span>Distance charge</span><b>₹${base.toFixed(0)}</b></div>` +
+      `<div><span>Driver bata</span><b>₹${bata}</b></div>` +
+      `<div><span>Waiting charge</span><b>₹${waitingCharge}</b></div>`;
+  }
+
+  if (tripType === "round") {
+    const t = tariffs.round[vehicle];
+
+    /* Round trip: charge for both directions */
+    base = distance * 2 * t.km;
+    bata = t.bata;
+
+    total = base + bata + petCharge;
+
+    details =
+      `<div><span>Round trip distance</span><b>${(distance * 2).toFixed(1)} km</b></div>` +
+      `<div><span>Distance charge</span><b>₹${base.toFixed(0)}</b></div>` +
+      `<div><span>Driver bata</span><b>₹${bata}</b></div>`;
+  }
+
+  if (tripType === "rental") {
+    const t = tariffs.rental[vehicle];
+
+    const hours = Math.max(4, Number($("hours").value) || 4);
+    const minutes = Number($("minutes").value) || 0;
+
+    const hourlyCharge = hours * t.hour;
+    const minuteCharge = minutes * t.minute;
+
+    /*
+      Rental allowance: 10 km per hour.
+      Additional distance is charged at the extra-km rate.
+    */
+    const includedKm = hours * 10;
+    const extraKm = Math.max(0, (distance || 0) - includedKm);
+    const extraKmCharge = extraKm * t.extraKm;
+
+    base = hourlyCharge;
+
+    total = hourlyCharge + minuteCharge +
+            extraKmCharge + petCharge;
+
+    details =
+      `<div><span>Rental charge</span><b>₹${hourlyCharge}</b></div>` +
+      `<div><span>Included distance</span><b>${includedKm} km</b></div>` +
+      `<div><span>Extra distance</span><b>${extraKm.toFixed(1)} km</b></div>` +
+      `<div><span>Extra km charge</span><b>₹${extraKmCharge.toFixed(0)}</b></div>` +
+      `<div><span>Extra minute charge</span><b>₹${minuteCharge}</b></div>`;
+  }
+
+  total = Math.round(total);
+
+  lastFare = {
+    total,
+    distance,
+    vehicle,
+    tripType,
+    petCharge,
+    details,
+    bata
+  };
+
+  $("fareResult").innerHTML =
+    `<h3>Estimated Fare</h3>` +
+    details +
+    `<div><span>Pet charge</span><b>₹${petCharge}</b></div>` +
+    `<hr><div><strong>Total</strong><strong class="price">₹${total}</strong></div>` +
+    `<p class="note">Toll, parking and state permit charges are extra.</p>`;
+
+  $("fareResult").classList.remove("hidden");
+}
+
+/* WHATSAPP BOOKING */
+
+$("bookingForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (!pickupPlace || !dropPlace || !routeKm) {
+    alert("Please select pickup and drop locations from suggestions.");
+    return;
+  }
+
+  if (!lastFare) {
+    alert("Please calculate the fare first.");
+    return;
+  }
+
+  const customer = $("customer").value.trim();
+  const phone = $("phone").value.trim();
+  const pickup = $("pickup").value.trim();
+  const drop = $("drop").value.trim();
+  const vehicle = $("vehicle").selectedOptions[0].text;
+  const date = $("date").value;
+  const time = $("time").value;
+  const passengers = $("passengers").value;
+  const pets = $("pets").value === "yes" ? "Yes" : "No";
+
+  const tripNames = {
+    oneway: "One Way Drop",
+    round: "Round Trip",
+    rental: "Rental Package"
+  };
+
+  const message =
+`*NKL Tours & Travels - Booking Enquiry*
+
+Customer: ${customer}
+Mobile: ${phone}
+
+Trip: ${tripNames[tripType]}
+Pickup: ${pickup}
+Drop: ${drop}
+
+Vehicle: ${vehicle}
+Passengers: ${passengers}
+Date: ${date}
+Time: ${time}
+Pets: ${pets}
+
+Estimated Distance: ${routeKm.toFixed(1)} km
+Estimated Fare: ₹${lastFare.total}
+
+Please confirm vehicle availability and final fare.
+
+UR-N Safe Travels`;
+
+  const url =
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(message);
+
+  window.open(url, "_blank");
+});
+</script>
+
+</body>
+</html>
